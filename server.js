@@ -2,21 +2,26 @@ const express = require('express');
 const app = express();
 const PORT = 3000;
 
+// Middleware สำหรับอ่านข้อมูล JSON จาก Request Body
 app.use(express.json());
 
+// ข้อมูลจำลองในหน่วยความจำ
 let tasks = [
   { id: 1, title: 'Setup Git Repository', completed: true },
   { id: 2, title: 'Build Express REST API', completed: false }
 ];
 
+// 1. Health Check Endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', student_id: '6840209875' });
 });
 
+// 2. ดึงรายการงานทั้งหมด (GET)
 app.get('/api/tasks', (req, res) => {
   res.json(tasks);
 });
 
+// 3. เพิ่มรายการงานใหม่ (POST)
 app.post('/api/tasks', (req, res) => {
   const { title } = req.body;
   if (!title) {
@@ -29,6 +34,17 @@ app.post('/api/tasks', (req, res) => {
   };
   tasks.push(newTask);
   res.status(201).json(newTask);
+});
+
+// 4. ลบรายการงานตาม ID (DELETE)
+app.delete('/api/tasks/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const index = tasks.findIndex(t => t.id === id);
+  if (index === -1) {
+    return res.status(404).json({ error: 'Task not found' });
+  }
+  const deleted = tasks.splice(index, 1);
+  res.json({ message: 'Deleted successfully', task: deleted[0] });
 });
 
 app.listen(PORT, () => {
